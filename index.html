@@ -1,0 +1,318 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>LogistiCore: Air, ocean and warehousing with live tracking</title>
+    <meta
+      name="description"
+      content="Ship to 190+ countries by air or ocean, store stock in our warehouses, and follow every shipment on a live map. Get an instant estimate and a quote within one business day."
+    />
+    <meta name="theme-color" content="#0E2235" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap"
+    />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css" />
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="navbar">
+      <a href="#hero" class="logo" aria-label="LogistiCore home">Logisti<span>Core</span></a>
+      <button class="nav-toggle" id="navToggle" aria-label="Open menu" aria-expanded="false" aria-controls="mainNav">
+        <span></span><span></span><span></span>
+      </button>
+      <nav id="mainNav" aria-label="Main">
+        <a href="#services">Services</a>
+        <a href="#how">How it works</a>
+        <a href="#tracking">Track a shipment</a>
+        <a href="#faq">FAQ</a>
+        <a href="#quote" class="btn btn-primary">Get a free quote</a>
+      </nav>
+    </header>
+
+    <main id="main">
+      <!-- HERO -->
+      <section class="hero" id="hero">
+        <div class="hero-text">
+          <h1>Ship anywhere. Watch it every step of the way.</h1>
+          <p class="lead">
+            Air and ocean freight to 190+ countries, warehousing in between, and a live map for every shipment.
+            Tell us what you're moving and get a quote within one business day.
+          </p>
+
+          <div class="hero-actions">
+            <a href="#quote" class="btn btn-primary btn-lg">Get a free quote</a>
+            <a href="#how" class="btn btn-ghost btn-lg">See how it works</a>
+          </div>
+
+          <form class="tracking-box" id="heroTrackForm">
+            <label for="trackInput">Already shipping with us?</label>
+            <div class="tracking-row">
+              <input type="text" placeholder="Tracking number, e.g. PKG001" id="trackInput" autocomplete="off" />
+              <button type="submit">Track</button>
+            </div>
+          </form>
+        </div>
+
+        <div class="hero-image">
+          <div class="container-float">
+            <img src="asset/containerpix.png" alt="LogistiCore shipping container" width="2408" height="1304" fetchpriority="high" />
+          </div>
+          <div class="container-shadow" aria-hidden="true"></div>
+          <div class="speed-lines" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+
+        <dl class="proof">
+          <div><dt>Countries served</dt><dd>190+</dd></div>
+          <div><dt>Delivered on time</dt><dd>98.7%</dd></div>
+          <div><dt>Support</dt><dd>24/7</dd></div>
+          <div><dt>Firm quote within</dt><dd>1 work day</dd></div>
+        </dl>
+      </section>
+
+      <!-- SERVICES -->
+      <section class="services" id="services">
+        <div class="section-head">
+          <h2>Three ways to move your goods</h2>
+          <p>Pick one, or combine them. We'll plan the route and handle customs at both ends.</p>
+        </div>
+
+        <div class="service-grid">
+          <article class="service">
+            <img src="asset/service-air.jpg" alt="Cargo plane flying over a container terminal" loading="lazy" width="900" height="675" />
+            <div class="service-body">
+              <h3>Air freight</h3>
+              <p>For urgent and high-value goods that can't wait.</p>
+              <dl class="specs">
+                <div><dt>Transit</dt><dd>1–5 days</dd></div>
+                <div><dt>Best for</dt><dd>Samples, spare parts, electronics</dd></div>
+              </dl>
+              <button class="btn btn-ghost" data-service="Air Freight">Quote air freight</button>
+            </div>
+          </article>
+
+          <article class="service">
+            <img src="asset/service-ocean.jpg" alt="Container ship being loaded at a busy port at night" loading="lazy" width="900" height="675" />
+            <div class="service-body">
+              <h3>Ocean freight</h3>
+              <p>Full or shared containers at the lowest cost per kilo.</p>
+              <dl class="specs">
+                <div><dt>Transit</dt><dd>12–40 days</dd></div>
+                <div><dt>Best for</dt><dd>Bulk stock, furniture, machinery</dd></div>
+              </dl>
+              <button class="btn btn-ghost" data-service="Ocean Freight">Quote ocean freight</button>
+            </div>
+          </article>
+
+          <article class="service">
+            <img src="asset/service-warehouse.jpg" alt="Warehouse with forklifts and stacked pallets" loading="lazy" width="740" height="555" />
+            <div class="service-body">
+              <h3>Warehousing</h3>
+              <p>Store stock near your customers and ship orders the same day.</p>
+              <dl class="specs">
+                <div><dt>Dispatch</dt><dd>Same day before 2 pm</dd></div>
+                <div><dt>Best for</dt><dd>E-commerce, seasonal stock</dd></div>
+              </dl>
+              <button class="btn btn-ghost" data-service="Warehousing">Quote warehousing</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- HOW IT WORKS -->
+      <section class="how" id="how">
+        <div class="section-head">
+          <h2>From your door to theirs</h2>
+          <p>One contact handles your shipment from start to finish.</p>
+        </div>
+        <ol class="route">
+          <li>
+            <h3>Request a quote</h3>
+            <p>Tell us what, where and when. You'll see an estimate right away and a firm price within one business day.</p>
+          </li>
+          <li>
+            <h3>We collect</h3>
+            <p>Pickup from your premises. We prepare the paperwork and clear customs.</p>
+          </li>
+          <li>
+            <h3>Track it live</h3>
+            <p>Every status change appears on the map, from any device, with no login.</p>
+          </li>
+          <li>
+            <h3>Delivered</h3>
+            <p>Proof of delivery goes straight to your inbox.</p>
+          </li>
+        </ol>
+      </section>
+
+      <!-- TRACKING -->
+      <section class="map-section" id="tracking">
+        <div class="section-head">
+          <h2>Track a shipment</h2>
+          <p>
+            Enter your tracking number, or try a sample:
+            <button type="button" class="chip" data-sample="PKG001">PKG001</button>
+            <button type="button" class="chip" data-sample="PKG003">PKG003</button>
+            <button type="button" class="chip" data-sample="PKG005">PKG005</button>
+          </p>
+        </div>
+        <form class="tracking-info" id="mapTrackForm">
+          <label for="trackingNumberInput" class="sr-only">Tracking number</label>
+          <input type="text" placeholder="Tracking number" id="trackingNumberInput" class="tracking-input" autocomplete="off" />
+          <button class="btn btn-primary" type="submit">Find shipment</button>
+        </form>
+        <div class="tracking-layout">
+          <div id="trackResult" class="track-result" hidden aria-live="polite"></div>
+          <div id="map"></div>
+        </div>
+      </section>
+
+      <!-- TESTIMONIALS -->
+      <section class="testimonials" id="testimonials">
+        <div class="section-head">
+          <h2>What our customers say</h2>
+        </div>
+        <div class="quotes">
+          <figure class="quote-feature">
+            <blockquote>“The real-time tracking feature is a game-changer. My customers love being able to see exactly where their packages are. Great service!”</blockquote>
+            <figcaption><span class="avatar">MC</span><span><strong>Michael Chen</strong>Online retailer</span></figcaption>
+          </figure>
+          <figure>
+            <blockquote>“LogistiCore delivered my shipment on time and in perfect condition. Their tracking system is incredibly accurate. Highly recommended!”</blockquote>
+            <figcaption><span class="avatar">SJ</span><span><strong>Sarah Johnson</strong>E-commerce owner</span></figcaption>
+          </figure>
+          <figure>
+            <blockquote>“Shipping internationally has never been easier. Everything is handled smoothly with competitive pricing.”</blockquote>
+            <figcaption><span class="avatar">JR</span><span><strong>James Rodriguez</strong>Business owner</span></figcaption>
+          </figure>
+        </div>
+      </section>
+
+      <!-- QUOTE -->
+      <section class="quote" id="quote">
+        <div class="quote-intro">
+          <h2>Get your free quote</h2>
+          <p>See an estimate as you type. A specialist will confirm the exact price within one business day. You're not committing to anything.</p>
+          <ul class="assurances">
+            <li>Customs paperwork included</li>
+            <li>Cargo insurance available on every shipment</li>
+            <li>One contact from pickup to delivery</li>
+          </ul>
+          <p class="contact-alt">
+            Prefer to talk? Call <a href="tel:+18001234567">+1 (800) 123-4567</a> or email
+            <a href="mailto:support@logisticore.com">support@logisticore.com</a>.
+          </p>
+        </div>
+
+        <form class="quote-form" id="quoteForm" novalidate>
+          <div class="hp" aria-hidden="true"><label>Leave this empty<input type="text" name="website" tabindex="-1" autocomplete="off" /></label></div>
+          <div class="field-row">
+            <label>Shipping from<input name="from" list="countryList" required placeholder="Country" autocomplete="off" /></label>
+            <label>Shipping to<input name="to" list="countryList" required placeholder="Country" autocomplete="off" /></label>
+          </div>
+          <div class="field-row">
+            <label>Service
+              <select name="service">
+                <option>Air Freight</option>
+                <option>Ocean Freight</option>
+                <option>Warehousing</option>
+              </select>
+            </label>
+            <label>Total weight (kg)<input name="weight" type="number" min="1" inputmode="numeric" required /></label>
+          </div>
+
+          <div class="estimate" id="estimate" aria-live="polite">
+            <span class="estimate-label">Estimated cost</span>
+            <strong class="estimate-value" id="estimateValue">—</strong>
+            <span class="estimate-note" id="estimateNote">Add origin, destination and weight to see an estimate.</span>
+          </div>
+
+          <div class="field-row">
+            <label>Your name<input name="name" required autocomplete="name" /></label>
+            <label>Work email<input name="email" type="email" required autocomplete="email" /></label>
+          </div>
+          <label><span>Anything else we should know? <span class="optional">(optional)</span></span>
+            <textarea name="details" rows="3" placeholder="Dimensions, cargo type, deadline"></textarea>
+          </label>
+          <button type="submit" class="btn btn-primary btn-lg btn-block">Request my quote</button>
+          <p class="form-msg" id="quoteMsg" aria-live="polite"></p>
+        </form>
+        <datalist id="countryList"></datalist>
+      </section>
+
+      <!-- FAQ -->
+      <section class="faq" id="faq">
+        <div class="section-head">
+          <h2>Questions before you ship</h2>
+        </div>
+        <div class="faq-list">
+          <details>
+            <summary>Do you handle customs clearance?</summary>
+            <p>Yes. Our brokers prepare the documents and clear your goods at origin and destination. Duties and taxes are passed on at cost, with no markup.</p>
+          </details>
+          <details>
+            <summary>Is my cargo insured?</summary>
+            <p>Standard carrier liability is included. You can add full-value cargo insurance to any quote. Ask for it in the notes field.</p>
+          </details>
+          <details>
+            <summary>How accurate is the instant estimate?</summary>
+            <p>It's based on typical rates for your route, service and weight. Your confirmed quote accounts for dimensions, cargo type and current capacity, so it can differ.</p>
+          </details>
+          <details>
+            <summary>Is there anything you can't ship?</summary>
+            <p>We don't carry illegal goods, live animals or most hazardous materials. If you're unsure, describe the cargo in your quote request and we'll advise.</p>
+          </details>
+          <details>
+            <summary>How do I track my shipment?</summary>
+            <p>Enter your tracking number in the tracking section on this page. You'll see the current location on the map and every status update since pickup.</p>
+          </details>
+        </div>
+      </section>
+    </main>
+
+    <footer id="contact">
+      <div class="footer-content">
+        <div class="footer-brand">
+          <span class="logo">Logisti<span>Core</span></span>
+          <p>Air, ocean and warehousing for growing businesses, tracked live from pickup to delivery.</p>
+        </div>
+        <div>
+          <h4>Contact</h4>
+          <p>123 Logistics Street<br />New York, NY 10001, USA</p>
+          <p><a href="tel:+18001234567">+1 (800) 123-4567</a><br /><a href="mailto:support@logisticore.com">support@logisticore.com</a></p>
+        </div>
+        <div>
+          <h4>Opening hours</h4>
+          <p>Mon–Fri 9:00 am – 6:00 pm<br />Sat 10:00 am – 4:00 pm<br />Sun closed</p>
+          <p>Tracking and support run 24/7.</p>
+        </div>
+        <div>
+          <h4>Links</h4>
+          <ul class="footer-links">
+            <li><a href="#services">Services</a></li>
+            <li><a href="#tracking">Track a shipment</a></li>
+            <li><a href="#quote">Get a quote</a></li>
+            <li><a href="page/login.html">Staff login</a></li>
+          </ul>
+        </div>
+      </div>
+      <p class="footer-bottom">&copy; <span id="year">2026</span> LogistiCore. All rights reserved.</p>
+    </footer>
+
+    <!-- Mobile sticky actions -->
+    <div class="mobile-cta" id="mobileCta">
+      <a href="#tracking" class="btn btn-ghost-dark">Track</a>
+      <a href="#quote" class="btn btn-primary">Get a free quote</a>
+    </div>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+    <script src="locations.js"></script>
+    <script src="shipment-manager.js"></script>
+    <script src="script.js"></script>
+  </body>
+</html>

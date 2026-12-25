@@ -1,0 +1,18 @@
+{
+  "name": "logisticore",
+  "version": "1.0.0",
+  "private": true,
+  "description": "LogistiCore website, tracking API and staff dashboard",
+  "type": "commonjs",
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server/server.js",
+    "create-staff": "node --env-file-if-exists=.env server/create-staff.js"
+  },
+  "engines": {
+    "node": ">=20.12"
+  },
+  "dependencies": {
+    "express": "^5.3.0",
+    "pg": "^8.23.1"
+  }
+}

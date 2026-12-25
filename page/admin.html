@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff dashboard · LogistiCore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+    <style>
+      :root { --brand: #ff8236; --brand-dark: #ad3606; --ink: #0e2235; --muted: #5b6b7a; --line: #d5dbe1; }
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        background: #eef1f4;
+        color: var(--ink);
+      }
+      .topbar {
+        display: flex; justify-content: space-between; align-items: center;
+        padding: 14px 24px; background: #0e2235; color: #fff;
+      }
+      .logo { font-weight: 850; font-size: 20px; text-decoration: none; color: inherit; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -0.02em; }
+      .logo small { color: #b6c3cf; font-weight: 500; font-stretch: 100%; font-variation-settings: "wdth" 100; }
+      .logo span { color: var(--brand); }
+      .topbar-actions { display: flex; gap: 10px; align-items: center; }
+      .topbar-actions a { font-size: 14px; color: #c4cfda; }
+      .container { max-width: 1000px; margin: 24px auto; padding: 0 20px; }
+      h1 { font-size: 30px; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -0.02em; }
+      .sub { color: var(--muted); margin-bottom: 20px; }
+      .panel { background: #fff; padding: 24px; border-radius: 12px; box-shadow: 0 4px 16px rgba(20,22,26,0.06); margin-bottom: 24px; }
+      .panel h2 { font-size: 18px; margin-bottom: 16px; }
+
+      .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 12px; margin-bottom: 24px; }
+      .stat.highlight { background: #0e2235; color: #fff; }
+      .stat.highlight span { color: #c4cfda; }
+
+      .quote-list { display: grid; gap: 12px; }
+      .quote-item { border: 1px solid var(--line); border-left: 4px solid var(--line); border-radius: 8px; padding: 16px 18px; }
+      .quote-item.is-new { border-left-color: var(--brand-dark); }
+      .quote-top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; align-items: baseline; }
+      .quote-who strong { font-size: 16px; }
+      .quote-who a { color: var(--ink); font-size: 14px; margin-left: 6px; }
+      .quote-route { margin-top: 6px; font-weight: 600; }
+      .quote-meta { display: flex; flex-wrap: wrap; gap: 6px 18px; margin-top: 6px; font-size: 14px; color: var(--muted); }
+      .quote-meta b { color: var(--ink); font-weight: 600; }
+      .quote-details { margin-top: 10px; font-size: 14px; background: #f5f7f9; padding: 10px 12px; border-radius: 6px; white-space: pre-wrap; }
+      .quote-actions { display: flex; gap: 8px; align-items: center; margin-top: 12px; flex-wrap: wrap; }
+      .quote-actions select { width: auto; padding: 6px 10px; font-size: 13px; }
+      .quote-actions a.small-link { font: inherit; font-weight: 600; font-size: 13px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 8px; text-decoration: none; color: var(--ink); background: #fff; }
+      .quote-actions a.small-link:hover { background: #f3f3f4; }
+      .q-new { background: #ffedd5; color: #9a3412; }
+      .q-contacted { background: #dbeafe; color: #1e3a8a; }
+      .q-won { background: #dcfce7; color: #14532d; }
+      .q-lost { background: #eceef1; color: #3b4652; }
+      .stat { background: #fff; padding: 16px; border-radius: 12px; box-shadow: 0 4px 16px rgba(20,22,26,0.06); }
+      .stat strong { display: block; font-size: 28px; font-stretch: 125%; font-variation-settings: "wdth" 125; }
+      .stat span { font-size: 13px; color: var(--muted); }
+
+      .form-grid { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 14px; align-items: end; }
+      fieldset.details { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px 18px; margin-top: 18px; }
+      fieldset.details legend { font-weight: 700; padding: 0 6px; }
+      fieldset.details .hint { font-size: 13px; color: var(--muted); margin: -4px 0 14px; }
+      .details-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 14px; }
+      .details-grid .span-2 { grid-column: span 2; }
+      .fee-row { display: grid; grid-template-columns: 1.4fr 1fr 1fr; gap: 14px; margin-top: 14px; }
+      .photo-field { display: flex; gap: 16px; align-items: center; margin-top: 14px; flex-wrap: wrap; }
+      .photo-preview { width: 120px; height: 90px; border-radius: 8px; background: #f0f2f5 center / cover no-repeat; border: 1px dashed #b9c3cc; display: grid; place-items: center; font-size: 12px; color: var(--muted); flex-shrink: 0; }
+      .photo-preview.has-photo { border-style: solid; color: transparent; }
+      .photo-controls { display: grid; gap: 8px; font-size: 14px; }
+      .photo-controls input[type=file] { padding: 6px; font-size: 13px; }
+      .form-actions { display: flex; gap: 10px; margin-top: 18px; }
+      .thumb { width: 44px; height: 34px; border-radius: 6px; object-fit: cover; vertical-align: middle; margin-right: 8px; }
+      .pay { font-size: 12px; font-weight: 700; }
+      .pay-paid { color: #14532d; }
+      .pay-unpaid { color: #9a3412; }
+      label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; }
+      input, select {
+        font: inherit; font-weight: 400; width: 100%;
+        padding: 10px 12px; border: 1px solid #ccc; border-radius: 8px;
+      }
+      button {
+        font: inherit; font-weight: 600;
+        padding: 10px 18px; background: var(--brand); color: #0a1a29;
+        border: none; border-radius: 8px; cursor: pointer; white-space: nowrap;
+      }
+      button:hover { background: #ff9a5c; }
+      button.ghost { background: #fff; color: var(--ink); border: 1px solid var(--line); }
+      button.ghost:hover { background: #f3f3f4; }
+      button.danger { background: #fff; color: #b42318; border: 1px solid #f3c7c2; }
+      button.danger:hover { background: #fdecea; }
+      button.small { padding: 6px 12px; font-size: 13px; }
+
+      .output { margin-top: 14px; padding: 12px 14px; border-radius: 8px; font-size: 14px; }
+      .success { background: #d4edda; color: #155724; }
+      .error { background: #f8d7da; color: #721c24; }
+
+      .list-head { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 16px; flex-wrap: wrap; }
+      .list-head h2 { margin: 0; }
+      .list-head input { max-width: 260px; }
+
+      table { width: 100%; border-collapse: collapse; font-size: 14px; }
+      th { text-align: left; font-size: 12px; text-transform: uppercase; letter-spacing: 0.04em; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); }
+      td { padding: 12px 10px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+      td.id { font-weight: 700; color: var(--brand-dark); }
+      td.actions { text-align: right; white-space: nowrap; }
+      td.actions button + button { margin-left: 6px; }
+      .muted { color: var(--muted); font-size: 13px; }
+      .empty { text-align: center; color: var(--muted); padding: 30px; }
+
+      .status-badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: 12px; font-weight: 700; white-space: nowrap; }
+      .status-pending { background: #eceef1; color: #444; }
+      .status-in-transit { background: #fff3cd; color: #856404; }
+      .status-out-for-delivery { background: #cce5ff; color: #004085; }
+      .status-delivered { background: #d4edda; color: #155724; }
+
+      @media (max-width: 760px) {
+        .form-grid, .details-grid, .fee-row { grid-template-columns: 1fr; }
+        .details-grid .span-2 { grid-column: auto; }
+        .stats { grid-template-columns: repeat(2, 1fr); }
+        thead { display: none; }
+        tr { display: block; border-bottom: 1px solid var(--line); padding: 10px 0; }
+        td { display: block; border: none; padding: 4px 0; }
+        td.actions { text-align: left; padding-top: 8px; }
+        .list-head input { max-width: none; }
+      }
+    </style>
+  </head>
+
+  <body>
+    <header class="topbar">
+      <a href="../index.html" class="logo">Logisti<span>Core</span> <small class="muted">Admin</small></a>
+      <div class="topbar-actions">
+        <a href="../index.html#tracking" target="_blank">View site ↗</a>
+        <button class="ghost small" id="logoutBtn">Log out</button>
+      </div>
+    </header>
+
+    <main class="container">
+      <h1>Staff dashboard</h1>
+      <p class="sub">Follow up on quote requests and keep shipments up to date. Shipment changes show on the tracking page immediately.</p>
+
+      <div class="stats" id="stats"></div>
+
+      <section class="panel" id="quotesPanel">
+        <div class="list-head">
+          <h2>Quote requests</h2>
+          <select id="quoteFilter" aria-label="Filter quote requests by status" style="max-width: 200px">
+            <option value="">All requests</option>
+          </select>
+        </div>
+        <div id="quotesList" class="quote-list"></div>
+      </section>
+
+      <section class="panel">
+        <h2 id="formTitle">Create or update a shipment</h2>
+        <form id="shipmentForm" class="form-grid">
+          <label>Tracking number
+            <input type="text" id="trackingNumber" placeholder="e.g. PKG006" maxlength="20" required autocomplete="off" />
+          </label>
+          <label>Current country
+            <input type="text" id="location" list="countryList" placeholder="Start typing..." required autocomplete="off" />
+          </label>
+          <label>Status
+            <select id="status"></select>
+          </label>
+
+          <fieldset class="details" style="grid-column: 1 / -1">
+            <legend>Parcel details</legend>
+            <p class="hint">Shown to the receiver when they enter the tracking number. All optional.</p>
+            <div class="details-grid">
+              <label class="span-2">Contents
+                <input type="text" id="description" maxlength="200" placeholder="e.g. 2 cartons of phone accessories" />
+              </label>
+              <label>Receiver name
+                <input type="text" id="receiver" maxlength="80" placeholder="e.g. Ada Obi" />
+              </label>
+              <label>Weight (kg)
+                <input type="number" id="weightKg" min="0" step="0.1" inputmode="decimal" />
+              </label>
+              <label>Pieces
+                <input type="number" id="pieces" min="1" step="1" inputmode="numeric" />
+              </label>
+            </div>
+            <div class="fee-row">
+              <label>Shipping fee
+                <input type="number" id="fee" min="0" step="0.01" inputmode="decimal" placeholder="0.00" />
+              </label>
+              <label>Currency
+                <select id="currency"></select>
+              </label>
+              <label>Payment
+                <select id="paymentStatus"></select>
+              </label>
+            </div>
+            <div class="photo-field">
+              <div class="photo-preview" id="photoPreview">No photo</div>
+              <div class="photo-controls">
+                <label>Package photo
+                  <input type="file" id="photoInput" accept="image/jpeg,image/png,image/webp" />
+                </label>
+                <span class="muted" id="photoNote">JPG, PNG or WebP. Large photos are resized automatically.</span>
+                <button type="button" class="ghost small" id="removePhoto" hidden>Remove photo</button>
+              </div>
+            </div>
+          </fieldset>
+
+          <div class="form-actions" style="grid-column: 1 / -1">
+            <button type="submit" id="saveBtn">Save shipment</button>
+            <button type="button" class="ghost" id="cancelEdit" hidden>Cancel editing</button>
+          </div>
+        </form>
+        <datalist id="countryList"></datalist>
+        <div class="output" id="output" hidden role="status"></div>
+      </section>
+
+      <section class="panel">
+        <div class="list-head">
+          <h2>All shipments</h2>
+          <input type="search" id="search" placeholder="Search number, country or status" />
+        </div>
+        <div id="shipmentsList"></div>
+      </section>
+    </main>
+
+    <script src="../locations.js"></script>
+    <script src="../shipment-manager.js"></script>
+    <script>
+      const $ = (id) => document.getElementById(id);
+      let outputTimer;
+
+      document.addEventListener("DOMContentLoaded", () => {
+        $("status").innerHTML = STATUSES.map(
+          (s) => `<option value="${s}" ${s === "In Transit" ? "selected" : ""}>${s}</option>`,
+        ).join("");
+        $("countryList").innerHTML = Object.values(countryDatabase)
+          .map((c) => `<option value="${escapeHtml(c.name)}"></option>`)
+          .join("");
+
+        $("currency").innerHTML = CURRENCIES.map((c) => `<option>${c}</option>`).join("");
+        $("paymentStatus").innerHTML = PAYMENT_STATUSES.map((p) => `<option>${p}</option>`).join("");
+        $("photoInput").addEventListener("change", onPhotoChosen);
+        $("removePhoto").addEventListener("click", () => setPhoto(""));
+        $("cancelEdit").addEventListener("click", resetShipmentForm);
+        $("shipmentForm").addEventListener("submit", onSave);
+        $("search").addEventListener("input", render);
+        $("shipmentsList").addEventListener("click", onListClick);
+        $("quoteFilter").innerHTML += QUOTE_STATUSES.map((s) => `<option value="${s}">${s}</option>`).join("");
+        $("quoteFilter").addEventListener("change", renderQuotes);
+        $("quotesList").addEventListener("change", onQuoteStatusChange);
+        $("quotesList").addEventListener("click", onQuoteClick);
+        $("logoutBtn").addEventListener("click", async () => {
+          try { await staffApi.logout(); } catch (e) { /* signed out locally anyway */ }
+          location.href = "login.html";
+        });
+        load();
+        // Pick up new quote requests and changes made by other staff
+        setInterval(() => document.visibilityState === "visible" && load(true), 60000);
+        document.addEventListener("visibilitychange", () => document.visibilityState === "visible" && load(true));
+      });
+
+      let shipments = [];
+      let quotes = [];
+      let loadedOnce = false;
+
+      // Sends the user back to the login page if their session has ended
+      function handleError(err) {
+        if (err.status === 401) {
+          location.href = "login.html";
+          return;
+        }
+        showOutput("✗ " + err.message, "error");
+      }
+
+      async function load(quiet = false) {
+        try {
+          [shipments, quotes] = await Promise.all([staffApi.shipments(), staffApi.quotes()]);
+          loadedOnce = true;
+          render();
+        } catch (err) {
+          if (!quiet || err.status === 401) handleError(err);
+          if (!loadedOnce) {
+            $("shipmentsList").innerHTML = `<p class="empty">Couldn't load shipments. ${escapeHtml(err.message)}</p>`;
+            $("quotesList").innerHTML = "";
+          }
+        }
+      }
+
+      // currentPhoto is "" (none), a data: URL (new upload) or a /api/photos URL (already saved)
+      let currentPhoto = "";
+      let editingHadPhoto = false;
+
+      function setPhoto(dataUrl) {
+        currentPhoto = dataUrl || "";
+        const prev = $("photoPreview");
+        prev.style.backgroundImage = currentPhoto ? `url("${currentPhoto}")` : "";
+        prev.classList.toggle("has-photo", !!currentPhoto);
+        $("removePhoto").hidden = !currentPhoto;
+        if (!currentPhoto) $("photoInput").value = "";
+      }
+
+      // Resize in the browser so uploads stay small and fast
+      async function onPhotoChosen() {
+        const file = $("photoInput").files[0];
+        if (!file) return;
+        if (!/^image\/(jpeg|png|webp)$/.test(file.type)) {
+          showOutput("✗ Choose a JPG, PNG or WebP image.", "error");
+          $("photoInput").value = "";
+          return;
+        }
+        $("photoNote").textContent = "Preparing photo…";
+        try {
+          const img = await new Promise((resolve, reject) => {
+            const i = new Image();
+            i.onload = () => resolve(i);
+            i.onerror = reject;
+            i.src = URL.createObjectURL(file);
+          });
+          let dataUrl = "";
+          for (const [maxSide, quality] of [[1000, 0.8], [800, 0.7], [600, 0.6]]) {
+            const scale = Math.min(1, maxSide / Math.max(img.naturalWidth, img.naturalHeight));
+            const canvas = document.createElement("canvas");
+            canvas.width = Math.round(img.naturalWidth * scale);
+            canvas.height = Math.round(img.naturalHeight * scale);
+            const ctx = canvas.getContext("2d");
+            ctx.fillStyle = "#fff";
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+            ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+            dataUrl = canvas.toDataURL("image/jpeg", quality);
+            if (dataUrl.length <= MAX_PHOTO_CHARS) break;
+          }
+          URL.revokeObjectURL(img.src);
+          if (dataUrl.length > MAX_PHOTO_CHARS) throw new Error("too large");
+          setPhoto(dataUrl);
+          $("photoNote").textContent = `Photo ready (${Math.round((dataUrl.length * 0.75) / 1024)} KB). Save the shipment to publish it.`;
+        } catch (err) {
+          $("photoNote").textContent = "JPG, PNG or WebP. Large photos are resized automatically.";
+          showOutput("✗ That photo couldn't be read. Try a different image.", "error");
+          $("photoInput").value = "";
+        }
+      }
+
+      function readDetails() {
+        return {
+          description: $("description").value,
+          receiver: $("receiver").value,
+          weightKg: $("weightKg").value,
+          pieces: $("pieces").value,
+          fee: $("fee").value,
+          currency: $("currency").value,
+          paymentStatus: $("paymentStatus").value,
+          // New upload → send it; removed → ""; unchanged saved photo → leave out (server keeps it)
+          photo: currentPhoto.startsWith("data:") ? currentPhoto : currentPhoto ? undefined : editingHadPhoto ? "" : undefined,
+        };
+      }
+
+      function resetShipmentForm() {
+        $("shipmentForm").reset();
+        $("status").value = "In Transit";
+        $("currency").value = "USD";
+        $("paymentStatus").value = "Unpaid";
+        setPhoto("");
+        editingHadPhoto = false;
+        $("photoNote").textContent = "JPG, PNG or WebP. Large photos are resized automatically.";
+        $("formTitle").textContent = "Create or update a shipment";
+        $("saveBtn").textContent = "Save shipment";
+        $("cancelEdit").hidden = true;
+      }
+
+      async function onSave(e) {
+        e.preventDefault();
+        const id = normalizeTracking($("trackingNumber").value);
+        if (!isValidTracking(id)) {
+          showOutput("✗ Tracking number must be 3–20 letters, numbers or dashes.", "error");
+          return;
+        }
+        if (!findCountry($("location").value)) {
+          showOutput(`✗ "${$("location").value}" is not a known country. Pick one from the list.`, "error");
+          return;
+        }
+        $("saveBtn").disabled = true;
+        try {
+          const result = await staffApi.saveShipment(id, $("location").value, $("status").value, readDetails());
+          showOutput("✓ " + result.message, "success");
+          resetShipmentForm();
+          await load();
+        } catch (err) {
+          handleError(err);
+        } finally {
+          $("saveBtn").disabled = false;
+        }
+      }
+
+      async function onListClick(e) {
+        const btn = e.target.closest("button[data-action]");
+        if (!btn) return;
+        const id = btn.dataset.id;
+        const s = shipments.find((x) => x.tracking === id);
+        if (btn.dataset.action === "edit" && s) {
+          $("trackingNumber").value = id;
+          $("location").value = s.country;
+          $("status").value = s.status;
+          $("description").value = s.description || "";
+          $("receiver").value = s.receiver || "";
+          $("weightKg").value = s.weightKg ?? "";
+          $("pieces").value = s.pieces ?? "";
+          $("fee").value = s.fee ?? "";
+          $("currency").value = s.currency || "USD";
+          $("paymentStatus").value = s.paymentStatus || "Unpaid";
+          setPhoto(isPhotoUrl(s.photoUrl) ? s.photoUrl : "");
+          editingHadPhoto = !!s.photoUrl;
+          $("formTitle").textContent = `Editing ${id}`;
+          $("saveBtn").textContent = "Save changes";
+          $("cancelEdit").hidden = false;
+          $("location").focus();
+          $("shipmentForm").scrollIntoView({ behavior: "smooth", block: "start" });
+        } else if (btn.dataset.action === "delete") {
+          if (confirm(`Delete shipment ${id}? This cannot be undone.`)) {
+            try {
+              await staffApi.deleteShipment(id);
+              showOutput(`Shipment ${id} deleted.`, "success");
+              await load();
+            } catch (err) {
+              handleError(err);
+            }
+          }
+        }
+      }
+
+      function renderQuotes() {
+        const filter = $("quoteFilter").value;
+        const all = quotes;
+        const list = all.filter((q) => !filter || q.status === filter);
+        if (!list.length) {
+          $("quotesList").innerHTML = `<p class="empty">${
+            all.length ? "No requests with this status." : "No quote requests yet. They appear here when someone submits the quote form on the website."
+          }</p>`;
+          return;
+        }
+        $("quotesList").innerHTML = list.map((q) => {
+          const id = escapeHtml(q.id);
+          const subject = encodeURIComponent(`Your LogistiCore quote (${q.id})`);
+          const body = encodeURIComponent(
+            `Hi ${q.name},\n\nThanks for your request to ship ${q.weightKg} kg from ${q.from} to ${q.to} by ${q.service.toLowerCase()}.\n\n`,
+          );
+          return `<article class="quote-item ${q.status === "New" ? "is-new" : ""}">
+            <div class="quote-top">
+              <div class="quote-who"><strong>${escapeHtml(q.name)}</strong><a href="mailto:${escapeHtml(q.email)}">${escapeHtml(q.email)}</a></div>
+              <span class="status-badge q-${escapeHtml(q.status.toLowerCase())}">${escapeHtml(q.status)}</span>
+            </div>
+            <div class="quote-route">${escapeHtml(q.from)} → ${escapeHtml(q.to)}</div>
+            <div class="quote-meta">
+              <span><b>${escapeHtml(q.service)}</b></span>
+              <span><b>${escapeHtml(q.weightKg)}</b> kg</span>
+              ${q.estimate ? `<span>Estimate shown: <b>${escapeHtml(q.estimate)}</b></span>` : ""}
+              <span>Received ${escapeHtml(formatDate(q.createdAt))}</span>
+              <span>${id}</span>
+            </div>
+            ${q.details ? `<div class="quote-details">${escapeHtml(q.details)}</div>` : ""}
+            <div class="quote-actions">
+              <select data-quote="${id}" aria-label="Status for ${id}">
+                ${QUOTE_STATUSES.map((s) => `<option ${s === q.status ? "selected" : ""}>${s}</option>`).join("")}
+              </select>
+              <a class="small-link" href="mailto:${escapeHtml(q.email)}?subject=${subject}&body=${body}" data-reply="${id}">Reply by email</a>
+              <button class="danger small" data-delete-quote="${id}">Delete</button>
+            </div>
+          </article>`;
+        }).join("");
+      }
+
+      async function setQuoteStatus(id, status) {
+        const q = quotes.find((x) => x.id === id);
+        const before = q && q.status;
+        if (q) q.status = status; // update the screen right away
+        render();
+        try {
+          await staffApi.setQuoteStatus(id, status);
+        } catch (err) {
+          if (q) q.status = before;
+          render();
+          handleError(err);
+        }
+      }
+
+      function onQuoteStatusChange(e) {
+        const sel = e.target.closest("select[data-quote]");
+        if (!sel) return;
+        setQuoteStatus(sel.dataset.quote, sel.value);
+      }
+
+      async function onQuoteClick(e) {
+        const reply = e.target.closest("a[data-reply]");
+        if (reply) {
+          // Replying moves a new request to Contacted
+          const q = quotes.find((x) => x.id === reply.dataset.reply);
+          if (q && q.status === "New") setTimeout(() => setQuoteStatus(q.id, "Contacted"), 0);
+          return;
+        }
+        const del = e.target.closest("button[data-delete-quote]");
+        if (del && confirm(`Delete quote request ${del.dataset.deleteQuote}? This cannot be undone.`)) {
+          try {
+            await staffApi.deleteQuote(del.dataset.deleteQuote);
+            await load();
+          } catch (err) {
+            handleError(err);
+          }
+        }
+      }
+
+      function showOutput(message, type) {
+        const out = $("output");
+        out.textContent = message;
+        out.className = "output " + type;
+        out.hidden = false;
+        clearTimeout(outputTimer);
+        outputTimer = setTimeout(() => (out.hidden = true), 5000);
+      }
+
+      function render() {
+        const all = shipments.map((s) => [s.tracking, s]);
+        const counts = { total: all.length };
+        STATUSES.forEach((s) => (counts[s] = all.filter(([, v]) => v.status === s).length));
+        const newQuotes = quotes.filter((q) => q.status === "New").length;
+        $("stats").innerHTML = [
+          ["New quote requests", newQuotes, "highlight"],
+          ["Total shipments", counts.total],
+          ["In transit", counts["In Transit"]],
+          ["Out for delivery", counts["Out for Delivery"]],
+          ["Delivered", counts["Delivered"]],
+        ].map(([label, n, cls = ""]) => `<div class="stat ${cls}"><strong>${n}</strong><span>${label}</span></div>`).join("");
+        renderQuotes();
+
+        const q = $("search").value.trim().toLowerCase();
+        const rows = all
+          .filter(([id, s]) => !q || `${id} ${s.country} ${s.status}`.toLowerCase().includes(q))
+          .sort((a, b) => String(b[1].lastUpdated).localeCompare(String(a[1].lastUpdated)));
+
+        if (!rows.length) {
+          $("shipmentsList").innerHTML = `<p class="empty">${all.length ? "No shipments match your search." : "No shipments yet. Create one above."}</p>`;
+          return;
+        }
+
+        $("shipmentsList").innerHTML = `
+          <table>
+            <thead><tr><th>Tracking #</th><th>Location</th><th>Status</th><th>Fee</th><th>Last updated</th><th></th></tr></thead>
+            <tbody>
+              ${rows.map(([id, s]) => {
+                const safeId = escapeHtml(id);
+                return `<tr>
+                  <td class="id">${isPhotoUrl(s.photoUrl) ? `<img class="thumb" src="${escapeHtml(s.photoUrl)}" alt="" loading="lazy">` : ""}${safeId}${s.receiver ? `<div class="muted">To ${escapeHtml(s.receiver)}</div>` : ""}</td>
+                  <td>${escapeHtml(s.country)}<div class="muted">${Number(s.lat).toFixed(2)}, ${Number(s.lng).toFixed(2)}</div></td>
+                  <td><span class="status-badge ${statusClass(s.status)}">${escapeHtml(s.status)}</span></td>
+                  <td>${formatFee(s) ? `${escapeHtml(formatFee(s))}<div class="pay pay-${s.paymentStatus === "Paid" ? "paid" : "unpaid"}">${s.paymentStatus === "Paid" ? "Paid" : "Unpaid"}</div>` : `<span class="muted">—</span>`}</td>
+                  <td class="muted">${escapeHtml(formatDate(s.lastUpdated))}</td>
+                  <td class="actions">
+                    <button class="ghost small" data-action="edit" data-id="${safeId}">Edit</button>
+                    <button class="danger small" data-action="delete" data-id="${safeId}">Delete</button>
+                  </td>
+                </tr>`;
+              }).join("")}
+            </tbody>
+          </table>`;
+      }
+    </script>
+  </body>
+</html>

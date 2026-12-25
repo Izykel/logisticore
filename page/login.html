@@ -1,0 +1,102 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Staff Login — LogistiCore</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&display=swap" />
+    <style>
+      * { margin: 0; padding: 0; box-sizing: border-box; }
+      body {
+        font-family: "Archivo", system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+        min-height: 100vh;
+        display: flex;
+        flex-direction: column;
+        justify-content: center;
+        align-items: center;
+        background: #0e2235;
+        padding: 20px;
+      }
+      .logo { font-weight: 850; font-size: 26px; margin-bottom: 24px; text-decoration: none; color: #fff; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -0.02em; }
+      .logo span { color: #ff8236; }
+      .container {
+        background: #fff;
+        padding: 32px;
+        width: 100%;
+        max-width: 380px;
+        border-radius: 12px;
+        box-shadow: 0 4px 16px rgba(20, 22, 26, 0.08);
+      }
+      h1 { font-size: 24px; margin-bottom: 4px; font-stretch: 125%; font-variation-settings: "wdth" 125; letter-spacing: -0.02em; }
+      .sub { color: #5d6470; font-size: 14px; margin-bottom: 24px; }
+      label { display: grid; gap: 6px; font-size: 14px; font-weight: 600; margin-bottom: 16px; }
+      input {
+        font: inherit;
+        font-weight: 400;
+        width: 100%;
+        padding: 12px;
+        border: 1px solid #ccc;
+        border-radius: 8px;
+      }
+      input:focus { outline: 2px solid #0e2235; border-color: transparent; }
+      button {
+        width: 100%;
+        padding: 12px;
+        background: #ff8236;
+        color: #0a1a29;
+        border: none;
+        border-radius: 6px;
+        font: inherit;
+        font-weight: 600;
+        cursor: pointer;
+      }
+      button:hover { background: #ff9a5c; }
+      .error { color: #b42318; font-size: 14px; margin-top: 12px; text-align: center; min-height: 1.2em; }
+      .back { margin-top: 20px; font-size: 15px; color: #c4cfda; }
+    </style>
+  </head>
+  <body>
+    <a href="../index.html" class="logo">Logisti<span>Core</span></a>
+    <form class="container" id="loginForm">
+      <h1>Staff login</h1>
+      <p class="sub">Sign in to manage shipments and quote requests.</p>
+      <label>Username<input type="text" id="username" autocomplete="username" required /></label>
+      <label>Password<input type="password" id="password" autocomplete="current-password" required /></label>
+      <button type="submit">Log in</button>
+      <p class="error" id="errorMsg" aria-live="polite"></p>
+    </form>
+    <a href="../index.html" class="back">← Back to website</a>
+
+    <script src="../shipment-manager.js"></script>
+    <script>
+      const form = document.getElementById("loginForm");
+      const error = document.getElementById("errorMsg");
+
+      // Already signed in? Go straight to the dashboard.
+      staffApi.me().then(() => location.replace("admin.html")).catch(() => {});
+
+      form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        const user = document.getElementById("username").value.trim();
+        const pass = document.getElementById("password").value;
+        if (!user || !pass) {
+          error.textContent = "Enter your username and password.";
+          return;
+        }
+        const btn = form.querySelector("button");
+        btn.disabled = true;
+        error.textContent = "";
+        try {
+          await staffApi.login(user, pass);
+          location.href = "admin.html";
+        } catch (err) {
+          error.textContent = err.message;
+          document.getElementById("password").value = "";
+          btn.disabled = false;
+        }
+      });
+    </script>
+  </body>
+</html>
